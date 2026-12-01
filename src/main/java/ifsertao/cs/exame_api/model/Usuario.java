@@ -6,4 +6,5 @@ public interface Usuario {
     String getCpf();
     String getEmail();
     String getTipo();
+    boolean isAtivo();
 }
