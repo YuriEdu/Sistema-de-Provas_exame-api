@@ -1,10 +1,18 @@
 package ifsertao.cs.exame_api.model;
 
-import lombok.Data;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter 
 @Entity
-public class Professor extends Usuario {
+@Table(name = "professores")
+public class Professor extends BaseUsuario {
     
+    @Override
+    public String getTipo(){
+        return "Professor";
+    }
 }
