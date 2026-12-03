@@ -2,10 +2,14 @@ package ifsertao.cs.exame_api.config;
 
 import java.io.IOException;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.auth0.jwt.exceptions.JWTVerificationException;
 
 import ifsertao.cs.exame_api.model.BaseUsuario;
 import ifsertao.cs.exame_api.service.TokenService;
@@ -33,8 +37,13 @@ public class SecurityFilter extends OncePerRequestFilter {
 
         if (autorizacao != null && autorizacao.startsWith("Bearer ")){
             autorizacao = autorizacao.replace("Bearer ", "");
-
-            String emailDonoToken = tokenService.validarTokenObterEmail(autorizacao);
+            
+            String emailDonoToken;
+            try {
+                emailDonoToken = tokenService.validarTokenObterEmail(autorizacao);
+            } catch (JWTVerificationException e){
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso negado");
+            }
 
             BaseUsuario usuario = usuarioService.buscarPorEmail(emailDonoToken);
             UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());

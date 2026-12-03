@@ -1,23 +1,23 @@
 
 package ifsertao.cs.exame_api.model;
 
+import java.util.List;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
-import jakarta.persistence.CascadeType;
-
-import lombok.Data;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.util.List;
-
-@Data
+@Getter
+@Setter
 @Entity
 @NoArgsConstructor
 public class Prova {
@@ -27,12 +27,24 @@ public class Prova {
     private Long id;
 
     private String titulo;
+
+    @Column(columnDefinition = "TEXT")
     private String descricao;
 
     @ManyToOne
     @JoinColumn(name = "professor_id")
     private Professor professor;
 
+    @ManyToMany 
+    @JoinTable(
+        name = "questoes_prova",
+        joinColumns = @JoinColumn(name = "id"),
+        inverseJoinColumns = @JoinColumn(name = "id")
+    )
+    private List<Questao> questoes;
+
+    /* Vou substituir esse relacionamento pra criar uma entidade inteira pra guardar a resolução de uma prova,
+    porque aí dá pra guardar coisas como pontuação, data e afins
     @ManyToMany
     @JoinTable(
         name = "prova_aluno",
@@ -40,7 +52,9 @@ public class Prova {
         inverseJoinColumns = @JoinColumn(name = "aluno_id")
     )
     private List<Aluno> alunos;
-
+    
+    // E esse eu vou substituir para poder reutilizar uma questão em mais de uma prova
     @OneToMany(mappedBy = "prova", cascade = CascadeType.ALL)
     private List<Questao> questoes;
+    */
 }

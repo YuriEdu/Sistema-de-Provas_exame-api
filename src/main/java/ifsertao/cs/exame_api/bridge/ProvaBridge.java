@@ -5,8 +5,8 @@ import ifsertao.cs.exame_api.model.Prova;
 
 public class ProvaBridge {
 
-    private Prova prova;
-    private Questoes questoes;
+    private final Prova prova;
+    private final Questoes questoes;
 
     public ProvaBridge(Prova prova, Questoes questoes) {
         this.prova = prova;

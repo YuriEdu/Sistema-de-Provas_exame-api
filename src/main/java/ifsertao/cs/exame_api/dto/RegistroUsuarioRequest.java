@@ -1,11 +1,11 @@
-package ifsertao.cs.exame_api.service;
+package ifsertao.cs.exame_api.dto;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter 
 @Setter 
-public class RequestRegistroUsuario {
+public class RegistroUsuarioRequest {
     private String tipo;
     private String nome;
     private String cpf;

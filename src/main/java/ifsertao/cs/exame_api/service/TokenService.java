@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.auth0.jwt.JWT;
@@ -13,10 +14,12 @@ import ifsertao.cs.exame_api.model.BaseUsuario;
 
 @Service 
 public class TokenService {
-    private final String SECRET = "minha-chave-secreta-super-segura-123";
+
+    @Value("${TOKEN_KEY}")
+    private String tk_key;
 
     public String gerarToken(BaseUsuario usuario){
-        Algorithm algoritmo = Algorithm.HMAC256(SECRET);
+        Algorithm algoritmo = Algorithm.HMAC256(tk_key);
         return JWT.create()
                 .withIssuer("exame-api")
                 .withSubject(usuario.getEmail())
@@ -26,7 +29,7 @@ public class TokenService {
     }
 
     public String validarTokenObterEmail(String token){
-        Algorithm algoritmo = Algorithm.HMAC256(SECRET);
+        Algorithm algoritmo = Algorithm.HMAC256(tk_key);
         return JWT.require(algoritmo)
                 .withIssuer("exame-api")
                 .build()

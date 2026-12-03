@@ -2,7 +2,9 @@ package ifsertao.cs.exame_api.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import ifsertao.cs.exame_api.dto.RegistroUsuarioRequest;
 import ifsertao.cs.exame_api.model.Administrador;
 import ifsertao.cs.exame_api.model.Aluno;
 import ifsertao.cs.exame_api.model.BaseUsuario;
@@ -30,7 +32,8 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public Usuario registrarUsuario(RequestRegistroUsuario request){
+    @Transactional
+    public Usuario registrarUsuario(RegistroUsuarioRequest request){
         validarEmailECpfUnicos(request.getEmail(), request.getCpf());
         String senhaCriptografada =  passwordEncoder.encode(request.getSenha());
 
@@ -48,13 +51,14 @@ public class UsuarioService {
         throw new IllegalArgumentException("Tipo inválido: " + request.getTipo());
     }
 
-    private void preencherDados(BaseUsuario usuario, RequestRegistroUsuario request, String senhaCriptografada){
+    private void preencherDados(BaseUsuario usuario, RegistroUsuarioRequest request, String senhaCriptografada){
         usuario.setNome(request.getNome());
         usuario.setCpf(request.getCpf());
         usuario.setEmail(request.getEmail());
         usuario.setSenha(senhaCriptografada);
     }
 
+    @Transactional
     public void alterarSenha(String emailUsuarioLogado, String senhaAtual, String novaSenha){
         BaseUsuario usuario = buscarPorEmail(emailUsuarioLogado);
 
@@ -66,8 +70,9 @@ public class UsuarioService {
         salvarBaseUsuario(usuario);
     }
 
+    @Transactional 
     public void aprovarProfessor(Long professorId){
-        Professor professor = professorRepository.findById(professorId)
+        Professor professor = (Professor) professorRepository.findById(professorId)
                 .orElseThrow(() -> new RuntimeException("Professor não encontrado"));
         
         professor.setAtivo(true);
@@ -81,6 +86,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     }
 
+    @Transactional
     private void salvarBaseUsuario(BaseUsuario usuario){
         if (usuario instanceof Aluno aluno){
             alunoRepository.save(aluno);

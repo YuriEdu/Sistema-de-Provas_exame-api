@@ -36,6 +36,9 @@ public abstract class BaseUsuario implements Usuario, UserDetails {
     }
 
     public boolean isAtivo(){
+        if (ativo == null){
+            return false;
+        }
         return ativo;
     }
 
@@ -57,6 +60,9 @@ public abstract class BaseUsuario implements Usuario, UserDetails {
 
     @Override 
     public boolean isEnabled(){
+        if (ativo == null){
+            return false;
+        }
         return this.ativo;
     }
 

@@ -1,12 +1,13 @@
 
 package ifsertao.cs.exame_api.bridge;
 
-import ifsertao.cs.exame_api.model.Questao;
 import java.util.List;
+
+import ifsertao.cs.exame_api.model.Questao;
 
 public class QuestaoAluno implements Questoes {
 
-    private List<Questao> questoes;
+    private final List<Questao> questoes;
 
     public QuestaoAluno(List<Questao> questoes) {
         this.questoes = questoes;
@@ -22,7 +23,7 @@ public class QuestaoAluno implements Questoes {
             System.out.println("Questão " + numero++);
             System.out.println(questao.getEnunciado());
 
-            for (String alternativa : questao.getAlternativas()) {
+            for (String alternativa : questao.retornarAlternativas()) {
                 System.out.println(alternativa);
             }
 
