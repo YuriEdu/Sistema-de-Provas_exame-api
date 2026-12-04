@@ -1,10 +1,16 @@
 package ifsertao.cs.exame_api.service;
 
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ifsertao.cs.exame_api.dto.RegistroUsuarioRequest;
+import ifsertao.cs.exame_api.factory.AbstractUsuarioFactory;
 import ifsertao.cs.exame_api.model.Administrador;
 import ifsertao.cs.exame_api.model.Aluno;
 import ifsertao.cs.exame_api.model.BaseUsuario;
@@ -17,15 +23,22 @@ import ifsertao.cs.exame_api.repository.ProfessorRepository;
 @Service 
 public class UsuarioService {
     
+    private final Map<String, AbstractUsuarioFactory> factories;
     private final AlunoRepository alunoRepository;
     private final ProfessorRepository professorRepository;
     private final AdministradorRepository administradorRepository;
     private final PasswordEncoder passwordEncoder;
 
-    UsuarioService(AlunoRepository alunoRepository, 
+    UsuarioService(List<AbstractUsuarioFactory> factoriesList,
+                   AlunoRepository alunoRepository, 
                    ProfessorRepository professorRepository, 
                    AdministradorRepository administradorRepository,
                    PasswordEncoder passwordEncoder) {
+        this.factories = factoriesList.stream()
+                    .collect(Collectors.toMap(
+                        c -> c.getTipoSuportado().toUpperCase(),
+                        Function.identity()
+                    ));
         this.alunoRepository = alunoRepository;
         this.professorRepository = professorRepository;
         this.administradorRepository = administradorRepository;
@@ -35,27 +48,16 @@ public class UsuarioService {
     @Transactional
     public Usuario registrarUsuario(RegistroUsuarioRequest request){
         validarEmailECpfUnicos(request.getEmail(), request.getCpf());
-        String senhaCriptografada =  passwordEncoder.encode(request.getSenha());
+        
+        String tipo = request.getTipo() != null ? request.getTipo().toUpperCase() : "";
+        AbstractUsuarioFactory factory = factories.get(tipo);
 
-        if ("ALUNO".equalsIgnoreCase(request.getTipo())){
-            Aluno aluno = new Aluno();
-            preencherDados(aluno, request, senhaCriptografada);
-            return alunoRepository.save(aluno);
-        } else if ("PROFESSOR".equalsIgnoreCase(request.getTipo())){
-            Professor professor = new Professor();
-            preencherDados(professor, request, senhaCriptografada);
-            professor.setAtivo(false);
-            return professorRepository.save(professor);
+        if (factory == null){
+            throw new IllegalArgumentException("Tipo inválido: " + request.getTipo());
         }
 
-        throw new IllegalArgumentException("Tipo inválido: " + request.getTipo());
-    }
-
-    private void preencherDados(BaseUsuario usuario, RegistroUsuarioRequest request, String senhaCriptografada){
-        usuario.setNome(request.getNome());
-        usuario.setCpf(request.getCpf());
-        usuario.setEmail(request.getEmail());
-        usuario.setSenha(senhaCriptografada);
+        String senhaCriptografada = passwordEncoder.encode(request.getSenha());
+        return factory.registrar(request, senhaCriptografada);
     }
 
     @Transactional
