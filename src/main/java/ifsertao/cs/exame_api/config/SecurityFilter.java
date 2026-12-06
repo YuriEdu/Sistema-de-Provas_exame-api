@@ -2,12 +2,10 @@ package ifsertao.cs.exame_api.config;
 
 import java.io.IOException;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
 
@@ -42,11 +40,16 @@ public class SecurityFilter extends OncePerRequestFilter {
             try {
                 emailDonoToken = tokenService.validarTokenObterEmail(autorizacao);
             } catch (JWTVerificationException e){
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso negado");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+                response.getWriter().write("{\"erro\": \"Token inválido ou expirado\"}");
+                return;
             }
 
             BaseUsuario usuario = usuarioService.buscarPorEmail(emailDonoToken);
-            UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+            UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = 
+                new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
         }
 

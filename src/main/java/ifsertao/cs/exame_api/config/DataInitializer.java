@@ -1,5 +1,6 @@
 package ifsertao.cs.exame_api.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,14 +19,20 @@ public class DataInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Value("${ADM_DEFAULT_EMAIL}")
+    String email_adm;
+
+    @Value("${ADM_DEFAULT_SENHA}")
+    String senha_adm;
+
     @Override
     public void run(String... args) throws Exception {
         if (administradorRepository.count() == 0){
             Administrador admin = new Administrador();
             admin.setNome("Administrador Padrão");
             admin.setCpf("00000000000");
-            admin.setEmail("admin@exame.com");
-            admin.setSenha(passwordEncoder.encode("admin123"));
+            admin.setEmail(email_adm);
+            admin.setSenha(passwordEncoder.encode(senha_adm));
             admin.setAtivo(true);
 
             administradorRepository.save(admin);

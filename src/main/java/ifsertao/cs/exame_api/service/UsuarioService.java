@@ -82,8 +82,8 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void removerUsuario(Long id){
-        BaseUsuario usuario = buscarPorId(id);
+    public void removerUsuario(String email){
+        BaseUsuario usuario = buscarPorEmail(email);
         String tipo = usuario.getTipo();
 
         if (tipo == "ALUNO"){
@@ -125,7 +125,7 @@ public class UsuarioService {
 
     @Transactional 
     public void aprovarProfessor(Long professorId){
-        Professor professor = (Professor) professorRepository.findById(professorId)
+        Professor professor = professorRepository.findById(professorId)
                 .orElseThrow(() -> new RuntimeException("Professor não encontrado"));
         
         professor.setAtivo(true);
@@ -139,14 +139,6 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     }
 
-    public BaseUsuario buscarPorId(Long id){
-        return alunoRepository.findById(id).map(u -> (BaseUsuario) u)
-                .or(() -> professorRepository.findById(id).map(u -> (BaseUsuario) u))
-                .or(() -> administradorRepository.findById(id).map(u -> (BaseUsuario) u))
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
-    }
-
-    @Transactional
     private void salvarBaseUsuario(BaseUsuario usuario){
         if (usuario instanceof Aluno aluno){
             alunoRepository.save(aluno);
