@@ -1,5 +1,6 @@
 package ifsertao.cs.exame_api.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -62,7 +63,23 @@ public class UsuarioService {
         return factory.registrar(request, senhaCriptografada);
     }
 
-    
+    public List<ResponseUsuario> listarTodos(){
+        List<ResponseUsuario> resultado = new ArrayList<>();
+
+        administradorRepository.findAll().stream()
+                .map(ResponseUsuario::from)
+                .forEach(resultado::add);
+        
+        professorRepository.findAll().stream()
+                .map(ResponseUsuario::from)
+                .forEach(resultado::add);
+
+        alunoRepository.findAll().stream()
+                .map(ResponseUsuario::from)
+                .forEach(resultado::add);
+        
+        return resultado;
+    }
 
     @Transactional
     public void removerUsuario(Long id){

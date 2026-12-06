@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ifsertao.cs.exame_api.dto.RegistroUsuarioRequest;
+import ifsertao.cs.exame_api.model.BaseUsuario;
 import ifsertao.cs.exame_api.model.Usuario;
 import ifsertao.cs.exame_api.service.UsuarioService;
 
@@ -69,7 +70,23 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
-    public record ResponseUsuario(Long id, String nome, String email, String tipo, boolean ativo){}
+    public record ResponseUsuario(
+        Long id, 
+        String nome, 
+        String email, 
+        String tipo, 
+        boolean ativo
+    ){
+        public static ResponseUsuario from(BaseUsuario usuario){
+            return new ResponseUsuario(
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getEmail(),
+                usuario.getTipo(),
+                usuario.isAtivo()
+            );
+        }
+    }
     public record RequestAlterarSenha(String senhaAtual, String novaSenha){}
     public record AtualizarUsuarioRequest(String nome, String email){}
 }
