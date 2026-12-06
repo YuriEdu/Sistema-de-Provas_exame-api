@@ -27,8 +27,9 @@ public class QuestaoProfessor implements Questoes {
                 System.out.println(alternativa);
             }
 
+            var correta = questao.obterAlternativaCorreta();
             System.out.println("Resposta correta: "
-                    + questao.getRespostaCorreta());
+                    + (correta != null ? correta.getConteudo() : ""));
 
             System.out.println("-------------------------");
         }
