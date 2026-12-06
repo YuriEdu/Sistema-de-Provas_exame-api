@@ -1,37 +1,43 @@
-
 package ifsertao.cs.exame_api.bridge;
 
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
+import ifsertao.cs.exame_api.dto.AlternativaProfessorResponse;
+import ifsertao.cs.exame_api.dto.ProvaProfessorResponse;
+import ifsertao.cs.exame_api.dto.QuestaoProfessorResponse;
+import ifsertao.cs.exame_api.model.Prova;
 import ifsertao.cs.exame_api.model.Questao;
 
-public class QuestaoProfessor implements Questoes {
+@Component
+public class QuestaoProfessor implements Questoes<QuestaoProfessorResponse, ProvaProfessorResponse> {
 
-    private final List<Questao> questoes;
+    @Override
+    public QuestaoProfessorResponse formatarQuestao(Questao questao) {
+        List<AlternativaProfessorResponse> alternativas = questao.getAlternativas() == null
+                ? List.of()
+                : questao.getAlternativas().stream()
+                        .map(AlternativaProfessorResponse::from)
+                        .toList();
 
-    public QuestaoProfessor(List<Questao> questoes) {
-        this.questoes = questoes;
+        return new QuestaoProfessorResponse(
+                questao.getId(),
+                questao.getEnunciado(),
+                alternativas
+        );
     }
 
     @Override
-    public void mostrarQuestoes() {
-
-        int numero = 1;
-
-        for (Questao questao : questoes) {
-
-            System.out.println("Questão " + numero++);
-            System.out.println(questao.getEnunciado());
-
-            for (String alternativa : questao.retornarAlternativas()) {
-                System.out.println(alternativa);
-            }
-
-            var correta = questao.obterAlternativaCorreta();
-            System.out.println("Resposta correta: "
-                    + (correta != null ? correta.getConteudo() : ""));
-
-            System.out.println("-------------------------");
-        }
+    public ProvaProfessorResponse montarProva(Prova prova, List<QuestaoProfessorResponse> questoesFormatadas) {
+        return new ProvaProfessorResponse(
+                prova.getId(),
+                prova.getTitulo(),
+                prova.getDescricao(),
+                prova.getCodigo(),
+                prova.getDataCriacao(),
+                prova.isDisponivel(),
+                questoesFormatadas
+        );
     }
 }

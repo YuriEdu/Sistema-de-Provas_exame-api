@@ -1,22 +1,21 @@
-
 package ifsertao.cs.exame_api.bridge;
+
+import java.util.List;
 
 import ifsertao.cs.exame_api.model.Prova;
 
-public class ProvaBridge {
+public class ProvaBridge<Q, P> {
 
     private final Prova prova;
-    private final Questoes questoes;
+    private final Questoes<Q, P> questoes;
 
-    public ProvaBridge(Prova prova, Questoes questoes) {
+    public ProvaBridge(Prova prova, Questoes<Q, P> questoes) {
         this.prova = prova;
         this.questoes = questoes;
     }
 
-    public void exibir() {
-        System.out.println("Prova: " + prova.getTitulo());
-        System.out.println("Descrição: " + prova.getDescricao());
-
-        questoes.mostrarQuestoes();
+    public P exibir() {
+        List<Q> questoesFormatadas = questoes.mostrarQuestoes(prova.getQuestoes());
+        return questoes.montarProva(prova, questoesFormatadas);
     }
 }

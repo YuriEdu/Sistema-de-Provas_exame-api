@@ -1,7 +1,22 @@
-
 package ifsertao.cs.exame_api.bridge;
 
-public interface Questoes {
+import java.util.List;
 
-    void mostrarQuestoes();
+import ifsertao.cs.exame_api.model.Prova;
+import ifsertao.cs.exame_api.model.Questao;
+
+public interface Questoes<Q, P> {
+
+    Q formatarQuestao(Questao questao);
+
+    default List<Q> mostrarQuestoes(List<Questao> questoes) {
+        if (questoes == null) {
+            return List.of();
+        }
+        return questoes.stream()
+                .map(this::formatarQuestao)
+                .toList();
+    }
+
+    P montarProva(Prova prova, List<Q> questoesFormatadas);
 }

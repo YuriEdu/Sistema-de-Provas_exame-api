@@ -1,33 +1,41 @@
-
 package ifsertao.cs.exame_api.bridge;
 
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
+import ifsertao.cs.exame_api.dto.AlternativaAlunoResponse;
+import ifsertao.cs.exame_api.dto.ProvaAlunoResponse;
+import ifsertao.cs.exame_api.dto.QuestaoAlunoResponse;
+import ifsertao.cs.exame_api.model.Prova;
 import ifsertao.cs.exame_api.model.Questao;
 
-public class QuestaoAluno implements Questoes {
+@Component
+public class QuestaoAluno implements Questoes<QuestaoAlunoResponse, ProvaAlunoResponse> {
 
-    private final List<Questao> questoes;
+    @Override
+    public QuestaoAlunoResponse formatarQuestao(Questao questao) {
+        List<AlternativaAlunoResponse> alternativas = questao.getAlternativas() == null
+                ? List.of()
+                : questao.getAlternativas().stream()
+                        .map(AlternativaAlunoResponse::from)
+                        .toList();
 
-    public QuestaoAluno(List<Questao> questoes) {
-        this.questoes = questoes;
+        return new QuestaoAlunoResponse(
+                questao.getId(),
+                questao.getEnunciado(),
+                alternativas
+        );
     }
 
     @Override
-    public void mostrarQuestoes() {
-
-        int numero = 1;
-
-        for (Questao questao : questoes) {
-
-            System.out.println("Questão " + numero++);
-            System.out.println(questao.getEnunciado());
-
-            for (String alternativa : questao.retornarAlternativas()) {
-                System.out.println(alternativa);
-            }
-
-            System.out.println("-------------------------");
-        }
+    public ProvaAlunoResponse montarProva(Prova prova, List<QuestaoAlunoResponse> questoesFormatadas) {
+        return new ProvaAlunoResponse(
+                prova.getId(),
+                prova.getTitulo(),
+                prova.getDescricao(),
+                prova.getCodigo(),
+                questoesFormatadas
+        );
     }
 }
