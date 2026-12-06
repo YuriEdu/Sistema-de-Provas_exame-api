@@ -19,6 +19,7 @@ public class AutenticacaoService implements UserDetailsService {
         try {
             return usuarioService.buscarPorEmail(email);
         } catch (RuntimeException e){
+            e.printStackTrace();
             throw new UsernameNotFoundException("Usuário não encontrado com o e-mail: " + email);
         }
     }

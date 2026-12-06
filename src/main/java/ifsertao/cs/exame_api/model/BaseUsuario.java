@@ -22,6 +22,7 @@ public abstract class BaseUsuario implements Usuario, UserDetails {
     @Id 
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
+    
     private String nome;
 
     @Column(unique = true)

@@ -1,6 +1,16 @@
 package ifsertao.cs.exame_api.repository;
 
-public interface ProfessorRepository extends BaseUsuarioRepository {
+import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import ifsertao.cs.exame_api.model.Professor;
+
+public interface ProfessorRepository extends JpaRepository<Professor, Long> {
+    Optional<Professor> findByEmail(String email);
+    
+    boolean existsByEmail(String email);
+    
+    boolean existsByCpf(String cpf);
 }
 

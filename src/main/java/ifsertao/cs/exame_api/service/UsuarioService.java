@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ifsertao.cs.exame_api.controller.UsuarioController.AtualizarUsuarioRequest;
+import ifsertao.cs.exame_api.controller.UsuarioController.ResponseUsuario;
 import ifsertao.cs.exame_api.dto.RegistroUsuarioRequest;
 import ifsertao.cs.exame_api.factory.AbstractUsuarioFactory;
 import ifsertao.cs.exame_api.model.Administrador;
@@ -60,6 +62,38 @@ public class UsuarioService {
         return factory.registrar(request, senhaCriptografada);
     }
 
+    
+
+    @Transactional
+    public void removerUsuario(Long id){
+        BaseUsuario usuario = buscarPorId(id);
+        String tipo = usuario.getTipo();
+
+        if (tipo == "ALUNO"){
+            alunoRepository.deleteById(usuario.getId());
+        } else if (tipo == "PROFESSOR"){
+            professorRepository.deleteById(usuario.getId());
+        } else if (tipo == "ADMINISTRADOR"){
+            administradorRepository.deleteById(usuario.getId());
+        }
+    }
+
+    @Transactional
+    public ResponseUsuario atualizarUsuario(String emailUsuarioLogado, AtualizarUsuarioRequest request){
+        BaseUsuario usuario = buscarPorEmail(emailUsuarioLogado);
+
+        usuario.setNome(request.nome());
+        usuario.setEmail(request.email());
+
+        return new ResponseUsuario(
+            usuario.getId(),
+            usuario.getNome(),
+            usuario.getEmail(),
+            usuario.getTipo(),
+            usuario.isAtivo()
+        );
+    }
+
     @Transactional
     public void alterarSenha(String emailUsuarioLogado, String senhaAtual, String novaSenha){
         BaseUsuario usuario = buscarPorEmail(emailUsuarioLogado);
@@ -85,6 +119,13 @@ public class UsuarioService {
         return alunoRepository.findByEmail(email).map(u -> (BaseUsuario) u)
                 .or(() -> professorRepository.findByEmail(email).map(u -> (BaseUsuario) u))
                 .or(() -> administradorRepository.findByEmail(email).map(u -> (BaseUsuario) u))
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+    }
+
+    public BaseUsuario buscarPorId(Long id){
+        return alunoRepository.findById(id).map(u -> (BaseUsuario) u)
+                .or(() -> professorRepository.findById(id).map(u -> (BaseUsuario) u))
+                .or(() -> administradorRepository.findById(id).map(u -> (BaseUsuario) u))
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     }
 

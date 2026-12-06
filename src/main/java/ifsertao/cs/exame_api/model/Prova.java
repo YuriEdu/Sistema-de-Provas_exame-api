@@ -38,8 +38,8 @@ public class Prova {
     @ManyToMany 
     @JoinTable(
         name = "questoes_prova",
-        joinColumns = @JoinColumn(name = "id"),
-        inverseJoinColumns = @JoinColumn(name = "id")
+        joinColumns = @JoinColumn(name = "prova_id", referencedColumnName = "id"),
+        inverseJoinColumns = @JoinColumn(name = "questao_id", referencedColumnName = "id")
     )
     private List<Questao> questoes;
 
