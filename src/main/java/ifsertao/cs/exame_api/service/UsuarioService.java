@@ -56,7 +56,7 @@ public class UsuarioService {
         String tipo = request.getTipo() != null ? request.getTipo().toUpperCase() : "";
 
         if (tipo.contains("ADM"){
-            throw new IllegalArgumentException("Usuários desse tipo não podem ser criados livremente");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não possui as permissões para criar usuário desse tipo");
         }
 
         AbstractUsuarioFactory factory = factories.get(tipo);
