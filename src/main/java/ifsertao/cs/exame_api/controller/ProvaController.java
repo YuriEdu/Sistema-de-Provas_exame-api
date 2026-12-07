@@ -20,8 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 import ifsertao.cs.exame_api.dto.ProvaAlunoResponse;
 import ifsertao.cs.exame_api.dto.ProvaProfessorResponse;
 import ifsertao.cs.exame_api.dto.ProvaRequest;
+import ifsertao.cs.exame_api.dto.RespostaProvaRequest;
+import ifsertao.cs.exame_api.dto.RespostaProvaResponse;
+import ifsertao.cs.exame_api.dto.ResultadoAlunoResponse;
 import ifsertao.cs.exame_api.dto.VincularQuestaoRequest;
 import ifsertao.cs.exame_api.service.ProvaService;
+import ifsertao.cs.exame_api.service.RespostaProvaService;
 import jakarta.validation.Valid;
 
 @RestController
@@ -29,9 +33,11 @@ import jakarta.validation.Valid;
 public class ProvaController {
 
     private final ProvaService provaService;
+    private final RespostaProvaService respostaProvaService;
 
-    public ProvaController(ProvaService provaService) {
+    public ProvaController(ProvaService provaService, RespostaProvaService respostaProvaService) {
         this.provaService = provaService;
+        this.respostaProvaService = respostaProvaService;
     }
 
     @GetMapping
@@ -52,6 +58,20 @@ public class ProvaController {
         return ResponseEntity.ok(prova);
     }
 
+    @GetMapping("/codigo/{codigo}")
+    @PreAuthorize("hasRole('ALUNO')")
+    public ResponseEntity<ProvaAlunoResponse> acessarProvaPorCodigo(@PathVariable String codigo) {
+        ProvaAlunoResponse prova = provaService.buscarProvaPorCodigoParaAluno(codigo);
+        return ResponseEntity.ok(prova);
+    }
+
+    @GetMapping("/codigo/{codigo}/resultados")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public ResponseEntity<List<ResultadoAlunoResponse>> listarResultadosDaProva(@PathVariable String codigo, Principal principal){
+        List<ResultadoAlunoResponse> resultados = respostaProvaService.listarResultadosDaProva(codigo, principal.getName());
+        return ResponseEntity.ok(resultados);
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('PROFESSOR')")
     public ResponseEntity<ProvaProfessorResponse> criarProva(
@@ -59,6 +79,13 @@ public class ProvaController {
             Principal principal) {
         ProvaProfessorResponse criada = provaService.criarProva(request, principal.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(criada);
+    }
+
+    @PostMapping("/codigo/{codigo}/respostas")
+    @PreAuthorize("hasRole('ALUNO')")
+    public ResponseEntity<RespostaProvaResponse> submeterProva(@PathVariable String codigo, @RequestBody @Valid RespostaProvaRequest request, Principal principal){
+        RespostaProvaResponse response = respostaProvaService.submeterProva(codigo, request, principal.getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
@@ -108,12 +135,5 @@ public class ProvaController {
             Principal principal) {
         ProvaProfessorResponse liberada = provaService.liberarProva(id, principal.getName());
         return ResponseEntity.ok(liberada);
-    }
-
-    @GetMapping("/codigo/{codigo}")
-    @PreAuthorize("hasRole('ALUNO')")
-    public ResponseEntity<ProvaAlunoResponse> acessarProvaPorCodigo(@PathVariable String codigo) {
-        ProvaAlunoResponse prova = provaService.buscarProvaPorCodigoParaAluno(codigo);
-        return ResponseEntity.ok(prova);
     }
 }

@@ -50,7 +50,8 @@ public class UsuarioService {
 
     @Transactional
     public Usuario registrarUsuario(RegistroUsuarioRequest request){
-        validarEmailECpfUnicos(request.getEmail(), request.getCpf());
+        validarEmail(request.getEmail());
+        validarCpf(request.getCpf());
         
         String tipo = request.getTipo() != null ? request.getTipo().toUpperCase() : "";
         AbstractUsuarioFactory factory = factories.get(tipo);
@@ -66,15 +67,15 @@ public class UsuarioService {
     public List<ResponseUsuario> listarTodos(){
         List<ResponseUsuario> resultado = new ArrayList<>();
 
-        administradorRepository.findAll().stream()
+        administradorRepository.findAllByAtivoTrue().stream()
                 .map(ResponseUsuario::from)
                 .forEach(resultado::add);
         
-        professorRepository.findAll().stream()
+        professorRepository.findAllByAtivoTrue().stream()
                 .map(ResponseUsuario::from)
                 .forEach(resultado::add);
 
-        alunoRepository.findAll().stream()
+        alunoRepository.findAllByAtivoTrue().stream()
                 .map(ResponseUsuario::from)
                 .forEach(resultado::add);
         
@@ -82,23 +83,17 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void removerUsuario(String email){
+    public void desativarUsuario(String email){
         BaseUsuario usuario = buscarPorEmail(email);
-        String tipo = usuario.getTipo();
+        usuario.setAtivo(false);
 
-        if (tipo == "ALUNO"){
-            alunoRepository.deleteById(usuario.getId());
-        } else if (tipo == "PROFESSOR"){
-            professorRepository.deleteById(usuario.getId());
-        } else if (tipo == "ADMINISTRADOR"){
-            administradorRepository.deleteById(usuario.getId());
-        }
     }
 
     @Transactional
     public ResponseUsuario atualizarUsuario(String emailUsuarioLogado, AtualizarUsuarioRequest request){
         BaseUsuario usuario = buscarPorEmail(emailUsuarioLogado);
-
+        validarEmail(request.email());
+        
         usuario.setNome(request.nome());
         usuario.setEmail(request.email());
 
@@ -149,14 +144,16 @@ public class UsuarioService {
         }
     }
 
-    private void validarEmailECpfUnicos(String email, String cpf){
+    private void validarEmail(String email){
         boolean emailExiste = alunoRepository.existsByEmail(email)
                             || professorRepository.existsByEmail(email)
                             || administradorRepository.existsByEmail(email);
         if (emailExiste){
             throw new IllegalArgumentException("E-mail já cadastrado no sistema.");
         }
-        
+    }
+
+    private void validarCpf(String cpf){
         boolean cpfExiste = alunoRepository.existsByCpf(cpf)
                             || professorRepository.existsByCpf(cpf)
                             || administradorRepository.existsByCpf(cpf);
