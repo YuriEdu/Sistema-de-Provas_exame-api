@@ -54,6 +54,11 @@ public class UsuarioService {
         validarCpf(request.getCpf());
         
         String tipo = request.getTipo() != null ? request.getTipo().toUpperCase() : "";
+
+        if (tipo.contains("ADM"){
+            throw new IllegalArgumentException("Usuários desse tipo não podem ser criados livremente");
+        }
+
         AbstractUsuarioFactory factory = factories.get(tipo);
 
         if (factory == null){
